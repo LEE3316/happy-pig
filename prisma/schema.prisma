@@ -1,0 +1,77 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+model Person {
+  id           String   @id @default(uuid())
+  nameKo       String
+  nameEn       String?
+  aliases      String[] @default([])
+  tmdbPersonId Int?     @unique
+  wikidataQid  String?  @unique
+
+  popularity   Float?
+  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now())
+
+  credits      Credit[]
+}
+
+model Work {
+  id           String   @id @default(uuid())
+  type         String   @default("tv")
+  titleKo      String
+  titleEn      String?
+  year         Int
+  firstAirDate DateTime?
+  tmdbTvId     Int?     @unique
+  wikidataQid  String?  @unique
+
+  popularity   Float?
+  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now())
+
+  credits      Credit[]
+}
+
+model Role {
+  id         String  @id @default(uuid())
+  department String
+  job        String
+  slug       String  @unique
+
+  credits    Credit[]
+}
+
+model Credit {
+  id           String   @id @default(uuid())
+  personId     String
+  workId       String
+  roleId       String
+
+  episodeCount Int?
+  note         String?
+  sortOrder    Int      @default(0)
+
+  person       Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  work         Work     @relation(fields: [workId], references: [id], onDelete: Cascade)
+  role         Role     @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  createdAt    DateTime @default(now())
+
+  @@unique([personId, workId, roleId])
+  @@index([workId])
+  @@index([personId])
+  @@index([roleId])
+}
