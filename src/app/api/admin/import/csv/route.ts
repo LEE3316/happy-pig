@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { mapDepartmentToKo, normalize } from "@/lib/role-mapping";
+
 
 export const runtime = "nodejs";
 
@@ -84,10 +86,6 @@ function toInt(v: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-function normalize(s: string) {
-  return (s || "").trim();
-}
-
 function slugifyRole(department: string, job: string) {
   const d = normalize(department).toLowerCase();
   const j = normalize(job).toLowerCase();
@@ -163,7 +161,7 @@ async function upsertWork(row: Row) {
         titleKo: titleKo || `TMDB:${tmdbTvId}`,
         titleEn: titleEn || null,
         year: year || 0,
-        firstAirDate,
+        ...(firstAirDate ? { firstAirDate } : {}),
         tmdbTvId,
       },
       update: {
@@ -191,7 +189,7 @@ async function upsertWork(row: Row) {
       titleKo,
       titleEn: titleEn || null,
       year,
-      firstAirDate,
+      ...(firstAirDate ? { firstAirDate } : {}),
     },
     select: { id: true, titleKo: true, tmdbTvId: true, year: true, type: true },
   });
