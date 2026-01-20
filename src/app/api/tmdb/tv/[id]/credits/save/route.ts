@@ -126,13 +126,14 @@ export async function POST(
       const work = await tx.work.upsert({
         where: { tmdbTvId: tvId },
         update: {
-          titleKo: workTitle ?? undefined,
+          titleKo: workTitle ?? `TMDB:${tvId}`,
+
           type: "TV",
           year,
         },
         create: {
           tmdbTvId: tvId,
-          titleKo: workTitle ?? undefined,
+          titleKo: workTitle ?? `TMDB:${tvId}`,
           type: "TV",
           year,
         },
